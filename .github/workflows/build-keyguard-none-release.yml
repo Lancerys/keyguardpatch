@@ -175,9 +175,11 @@ jobs:
           from pathlib import Path
           p = Path('androidApp/build.gradle.kts')
           source = p.read_text()
-          old = '    buildTypes {\n        create("benchmarkRelease")'
-          assert source.count(old) == 1, 'Release buildType anchor changed upstream'
-          p.write_text(source.replace(old, '    buildTypes {\n        getByName("release").applicationIdSuffix = ".hyperos"\n        create("benchmarkRelease")', 1))
+          anchor = '    buildTypes {\n'
+          suffix = '        getByName("release").applicationIdSuffix = ".hyperos"\n'
+          assert source.count(anchor) == 1, 'Expected exactly one buildTypes block; check upstream Gradle configuration'
+          assert 'applicationIdSuffix' not in source, 'Upstream already defines an applicationIdSuffix; review package identity'
+          p.write_text(source.replace(anchor, anchor + suffix, 1))
           PYTHON
 
       - name: Prepare noneRelease signing and non-Play-services configuration
